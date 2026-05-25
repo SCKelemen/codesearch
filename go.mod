@@ -6,7 +6,7 @@ require (
 	connectrpc.com/connect v1.19.2
 	github.com/SCKelemen/clix v0.2.0
 	github.com/SCKelemen/color v1.0.5
-	github.com/SCKelemen/text v1.1.3
+	github.com/SCKelemen/text v1.2.0
 	github.com/SCKelemen/tui v1.6.0
 	github.com/charmbracelet/bubbletea v1.3.10
 	github.com/charmbracelet/lipgloss v1.1.0
@@ -21,7 +21,8 @@ require (
 	github.com/SCKelemen/design-system v1.0.2 // indirect
 	github.com/SCKelemen/layout v1.1.3 // indirect
 	github.com/SCKelemen/unicode v1.1.1 // indirect
-	github.com/SCKelemen/units v1.1.0 // indirect
+	github.com/SCKelemen/unicode/v6 v6.2.0 // indirect
+	github.com/SCKelemen/units v1.2.1 // indirect
 	github.com/antlr4-go/antlr/v4 v4.13.1 // indirect
 	github.com/atotto/clipboard v0.1.4 // indirect
 	github.com/aymanbagabas/go-osc52/v2 v2.0.1 // indirect
