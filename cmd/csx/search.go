@@ -36,6 +36,10 @@ func newSearchCommand() *clix.Command {
 	var jsonOutput bool
 	var filter string
 	var contextLines int
+	var useTpuf bool
+	var tpufNamespace string
+	var tpufRegion string
+	var tpufRegex string
 
 	cmd.Flags.StringVar(clix.StringVarOptions{
 		FlagOptions: clix.FlagOptions{Name: "index", Short: "i", Usage: "Path to the local index directory"},
@@ -69,8 +73,36 @@ func newSearchCommand() *clix.Command {
 		FlagOptions: clix.FlagOptions{Name: "remote", Short: "r", Usage: "Remote server address, for example 127.0.0.1:8080"},
 		Value:       &remote,
 	})
+	cmd.Flags.BoolVar(clix.BoolVarOptions{
+		FlagOptions: clix.FlagOptions{Name: "tpuf", Usage: "Search a turbopuffer namespace instead of the local index"},
+		Value:       &useTpuf,
+	})
+	cmd.Flags.StringVar(clix.StringVarOptions{
+		FlagOptions: clix.FlagOptions{Name: "namespace", Usage: "Turbopuffer namespace to search (required with --tpuf)"},
+		Value:       &tpufNamespace,
+	})
+	cmd.Flags.StringVar(clix.StringVarOptions{
+		FlagOptions: clix.FlagOptions{Name: "region", Usage: "Turbopuffer region (default: gcp-us-central1)"},
+		Value:       &tpufRegion,
+	})
+	cmd.Flags.StringVar(clix.StringVarOptions{
+		FlagOptions: clix.FlagOptions{Name: "regex", Usage: "Token filter applied to turbopuffer results (contains-all-tokens on the content field)"},
+		Value:       &tpufRegex,
+	})
 
 	cmd.Run = func(ctx *clix.Context) error {
+		// --tpuf with only --regex (no positional query) is valid — let runTpufSearch validate.
+		if useTpuf && len(ctx.Args) == 0 {
+			response, err := runTpufSearch(ctx, tpufNamespace, tpufRegion, "", tpufRegex, limit)
+			if err != nil {
+				return err
+			}
+			if jsonOutput {
+				return renderSearchJSON(ctx.App.Out, response)
+			}
+			return renderSearchText(ctx.App.Out, response, contextLines)
+		}
+
 		if len(ctx.Args) == 0 {
 			if jsonOutput {
 				return fmt.Errorf("interactive mode does not support --json")
@@ -83,6 +115,17 @@ func newSearchCommand() *clix.Command {
 				return err
 			}
 			return runInteractive(ctx.App.Out, indexDir, limit, searchMode)
+		}
+
+		if useTpuf {
+			response, err := runTpufSearch(ctx, tpufNamespace, tpufRegion, ctx.Args[0], tpufRegex, limit)
+			if err != nil {
+				return err
+			}
+			if jsonOutput {
+				return renderSearchJSON(ctx.App.Out, response)
+			}
+			return renderSearchText(ctx.App.Out, response, contextLines)
 		}
 
 		response, err := runSearch(ctx, indexDir, remote, searchRequest{Query: ctx.Args[0], Limit: limit, Mode: mode, Filter: filter})
@@ -174,7 +217,11 @@ func renderSearchText(out io.Writer, response searchResponse, contextLines int) 
 		if result.Line > 0 {
 			location = ui.label(fmt.Sprintf(":%d", result.Line))
 		}
-		ui.println(fmt.Sprintf("%2d. %s%s %s", i+1, ui.path(result.Path, 72), location, ui.label(fmt.Sprintf("%.3f", result.Score))))
+		scoreLabel := ""
+		if result.Score > 0 {
+			scoreLabel = " " + ui.label(fmt.Sprintf("%.3f", result.Score))
+		}
+		ui.println(fmt.Sprintf("%2d. %s%s%s", i+1, ui.path(result.Path, 72), location, scoreLabel))
 		if result.Content != "" && result.Line > 0 && contextLines >= 0 {
 			renderContextSnippet(ui, result, contextLines)
 		} else if result.Snippet != "" {
