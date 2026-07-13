@@ -10,7 +10,7 @@ require (
 	github.com/SCKelemen/tui v1.6.0
 	github.com/charmbracelet/bubbletea v1.3.10
 	github.com/charmbracelet/lipgloss v1.1.0
-	github.com/google/cel-go v0.28.1
+	github.com/google/cel-go v0.29.2
 	github.com/google/go-github/v72 v72.0.0
 	github.com/turbopuffer/turbopuffer-go/v2 v2.4.0
 	google.golang.org/protobuf v1.36.11
