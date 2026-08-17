@@ -13,7 +13,7 @@ require (
 	github.com/google/cel-go v0.28.1
 	github.com/google/go-github/v72 v72.0.0
 	github.com/turbopuffer/turbopuffer-go/v2 v2.4.0
-	google.golang.org/protobuf v1.36.11
+	google.golang.org/protobuf v1.36.12
 )
 
 require (
